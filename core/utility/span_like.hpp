@@ -10,6 +10,7 @@ class span_like {
 public:
     using value_type = T;
 
+    // The caller keeps size contiguous elements alive. Empty views may use nullptr.
     constexpr span_like(T* data, std::size_t size) noexcept : data_(data), size_(size) {}
 
     [[nodiscard]] constexpr std::size_t size() const noexcept { return size_; }

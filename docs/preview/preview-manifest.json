@@ -6,6 +6,7 @@
       "title": "Repository",
       "items": [
         { "file": "README.md", "title": "Project Overview" },
+        { "file": "WIKI.md", "title": "中文指南 · 前两周" },
         { "file": "2026-04-07-language-mastery-lab-generic-design.md", "title": "Generic Design" }
       ]
     },

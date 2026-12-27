@@ -1,21 +1,27 @@
 #pragma once
 
+#include <concepts>
 #include <type_traits>
 #include <utility>
 
 namespace cppml {
 
 template <class F>
+    requires std::is_object_v<F> && std::move_constructible<F> && std::invocable<F&>
 class scope_guard {
+    static constexpr bool nothrow_transfer =
+        std::is_nothrow_move_constructible_v<F> || std::is_nothrow_copy_constructible_v<F>;
+
 public:
-    explicit scope_guard(F fn) noexcept(std::is_nothrow_move_constructible_v<F>)
-        : fn_(std::move(fn)) {}
+    explicit scope_guard(F fn) noexcept(nothrow_transfer)
+        : fn_(std::move_if_noexcept(fn)) {}
 
     scope_guard(const scope_guard&) = delete;
     scope_guard& operator=(const scope_guard&) = delete;
 
-    scope_guard(scope_guard&& other) noexcept(std::is_nothrow_move_constructible_v<F>)
-        : fn_(std::move(other.fn_)), active_(std::exchange(other.active_, false)) {}
+    // A move-only action that throws on transfer must leave the source callable.
+    scope_guard(scope_guard&& other) noexcept(nothrow_transfer)
+        : fn_(std::move_if_noexcept(other.fn_)), active_(std::exchange(other.active_, false)) {}
 
     scope_guard& operator=(scope_guard&&) = delete;
 
@@ -27,6 +33,7 @@ public:
         try {
             fn_();
         } catch (...) {
+            // Destruction must preserve any exception already in flight.
         }
     }
 

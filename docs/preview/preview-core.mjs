@@ -42,12 +42,9 @@ function dirname(filePath) {
   return lastSlash === -1 ? '' : normalized.slice(0, lastSlash);
 }
 
-function joinRepoPath(baseDir, targetPath) {
-  if (!baseDir) {
-    return normalizeRepoPath(targetPath);
-  }
-
-  return normalizeRepoPath(`${baseDir}/${targetPath}`);
+function resolveRepoPath(currentFile, targetPath) {
+  const base = targetPath.startsWith('/') ? '' : dirname(currentFile);
+  return normalizeRepoPath(`${base}/${targetPath}`);
 }
 
 function hasExtension(pathValue) {
@@ -101,9 +98,7 @@ export function resolveWikiTarget({ currentFile, targetRaw, stemIndex, knownFile
   }
 
   if (isPathLike(pathPart)) {
-    const currentDir = dirname(currentFile);
-    const relativeTarget = pathPart.startsWith('/') ? pathPart.slice(1) : pathPart;
-    const normalizedTarget = ensureMarkdownPath(joinRepoPath(currentDir, relativeTarget));
+    const normalizedTarget = ensureMarkdownPath(resolveRepoPath(currentFile, pathPart));
 
     if (!knownFiles.has(normalizedTarget)) {
       return { ok: false, reason: 'missing-target', attempted: normalizedTarget };
@@ -198,9 +193,7 @@ export function resolveMarkdownHref({ currentFile, href, knownFiles }) {
     return null;
   }
 
-  const normalizedTarget = pathPart.startsWith('/')
-    ? normalizeRepoPath(pathPart.slice(1))
-    : joinRepoPath(dirname(currentFile), pathPart);
+  const normalizedTarget = resolveRepoPath(currentFile, pathPart);
 
   if (!knownFiles.has(normalizedTarget)) {
     return null;

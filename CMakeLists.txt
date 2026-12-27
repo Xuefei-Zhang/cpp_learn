@@ -11,55 +11,24 @@ include(cmake/Dependencies.cmake)
 
 enable_testing()
 
-add_executable(span_like_test tests/core/span_like.test.cpp)
+include("${Catch2_SOURCE_DIR}/extras/Catch.cmake")
 
-add_executable(scope_guard_test tests/core/scope_guard.test.cpp)
+function(cppml_add_test module week)
+    add_executable(${module}_test tests/core/${module}.test.cpp)
+    target_link_libraries(
+        ${module}_test
+        PRIVATE
+            cppml_project_options
+            cppml_warnings
+            cppml_sanitizers
+            Catch2::Catch2WithMain
+    )
+    catch_discover_tests(${module}_test TEST_PREFIX "${week}:")
+endfunction()
 
-add_executable(unique_resource_test tests/core/unique_resource.test.cpp)
-
-target_link_libraries(
-    span_like_test
-    PRIVATE
-        cppml_project_options
-        cppml_warnings
-        cppml_sanitizers
-        Catch2::Catch2WithMain
-)
-
-target_link_libraries(
-    scope_guard_test
-    PRIVATE
-        cppml_project_options
-        cppml_warnings
-        cppml_sanitizers
-        Catch2::Catch2WithMain
-)
-
-target_link_libraries(
-    unique_resource_test
-    PRIVATE
-        cppml_project_options
-        cppml_warnings
-        cppml_sanitizers
-        Catch2::Catch2WithMain
-)
-
-include(${Catch2_SOURCE_DIR}/extras/Catch.cmake)
-
-catch_discover_tests(
-    span_like_test
-    TEST_PREFIX week01:
-)
-
-catch_discover_tests(
-    scope_guard_test
-    TEST_PREFIX week02:
-)
-
-catch_discover_tests(
-    unique_resource_test
-    TEST_PREFIX week02:
-)
+cppml_add_test(span_like week01)
+cppml_add_test(scope_guard week02)
+cppml_add_test(unique_resource week02)
 
 add_executable(static_vector_bench benchmarks/containers/static_vector_bench.cpp)
 
